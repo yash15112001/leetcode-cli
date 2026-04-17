@@ -57,6 +57,7 @@ _KEEP_INLINE_IMAGES_IN = sorted(
 
 
 def _normalize_sup_to_caret(soup: BeautifulSoup) -> None:
+    # TODO: Handle `<sub>` for subscripts if problems use them; add snapshot tests for HTML→MD edge cases.
     """LeetCode uses <sup>n</sup> for exponents; markdownify would turn 10^4 into 104."""
     for sup in list(soup.find_all("sup")):
         inner = sup.get_text(strip=True)
@@ -98,6 +99,7 @@ def _prepare_html_for_markdown(html: str) -> str:
 
 def html_to_markdown(html: str) -> str:
     """Turn LeetCode problem HTML into readable Markdown (headings, lists, images, `code`, etc.)."""
+    # TODO: Unit tests (golden files) — LeetCode HTML changes often break conversion.
     normalized = _prepare_html_for_markdown(html)
     md = _markdownify(
         normalized,

@@ -6,6 +6,7 @@ from typing import Optional
 
 import httpx
 import typer
+from bs4 import BeautifulSoup
 from rich import print as rprint
 
 from lc_cli import __version__
@@ -14,12 +15,14 @@ from lc_cli.config import load_state, save_state, state_path
 from lc_cli.graphql import fetch_question_bundle
 from lc_cli.html_text import html_to_markdown
 from lc_cli.ide_open import open_lc_session
-from bs4 import BeautifulSoup
 
 from lc_cli.problems import random_frontend_id_in_range, resolve_by_frontend_id
 from lc_cli.results import print_check_result
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
+
+# TODO: Add `lc open daily` / `lc problems --tag` / `lc submissions` (see GitHub issues).
+# TODO: TypedDict or pydantic models for GraphQL/REST payloads instead of raw dicts.
 
 
 def _pick_snippet(snippets: list[dict], lang: str) -> str:
@@ -34,6 +37,7 @@ def _pick_snippet(snippets: list[dict], lang: str) -> str:
 
 
 def _has_snippet_for_lang(snippets: list[dict], lang: str) -> bool:
+    # TODO: Deduplicate with `_pick_snippet` (single helper: resolve snippet or None).
     """Whether LeetCode returned a starter template for this language (e.g. SQL-only has no python3)."""
     lang = lang.lower()
     for s in snippets or []:
@@ -47,7 +51,7 @@ def _has_snippet_for_lang(snippets: list[dict], lang: str) -> bool:
     return False
 
 
-_RANDOM_OPEN_MAX_ATTEMPTS = 5
+_RANDOM_OPEN_MAX_ATTEMPTS = 5  # TODO: Make configurable (env / lc.toml) if random keeps failing.
 
 
 def _premium_statement_unusable(q: dict) -> bool:
@@ -55,6 +59,7 @@ def _premium_statement_unusable(q: dict) -> bool:
     if not q.get("isPaidOnly"):
         return False
     text = BeautifulSoup(q.get("content") or "", "html.parser").get_text(strip=True)
+    # TODO: Tune threshold or use structured signals; magic `40` may mis-classify short statements.
     return len(text) < 40
 
 
@@ -127,6 +132,7 @@ def open_problem(
                 try:
                     q_try = fetch_question_bundle(pub, m["title_slug"])
                 except RuntimeError:
+                    # TODO: Log GraphQL failure (debug) or count skip reasons for clearer UX.
                     continue
                 if not include_premium and q_try.get("isPaidOnly"):
                     continue
@@ -200,6 +206,7 @@ def open_problem(
             "title_slug": str(q.get("titleSlug") or meta["title_slug"]),
             "lang": lang,
             "solution_file": str(sol.resolve()),
+            # TODO: Persist optional `custom_data_input` path or override for `lc test --custom`.
             "sample_data_input": data_input,
         }
     )
@@ -231,6 +238,7 @@ def _ext_for_lang(lang: str) -> str:
 @app.command("test")
 def test_cmd() -> None:
     """Run your code against official sample testcases (same as \"Run\" on the site)."""
+    # TODO: Flags `--stdin`, `--file`, or `.lc/custom_input.txt` for custom testcase data (LeetCode "Custom testcase").
     try:
         st = load_state()
     except FileNotFoundError as e:
@@ -260,6 +268,7 @@ def test_cmd() -> None:
             result = poll_check(client, iid)
     except RuntimeError as e:
         raise typer.BadParameter(str(e)) from e
+    # TODO: Surface `interpret_expected_id` if we need side-by-side expected vs actual like the site.
     print_check_result(result, title="Sample tests")
 
 

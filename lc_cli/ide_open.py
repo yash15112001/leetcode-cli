@@ -33,6 +33,7 @@ def open_lc_session(
     solution: Path,
     editor_only: bool,
 ) -> None:
+    # TODO: Windows / WSL: resolve `cursor`/`code` paths; optional `BROWSER` open for statement only.
     """
     Open ``statement.md`` and ``solution`` in Cursor/VS Code (reuse window).
     Put ``statement`` first and ``solution`` last so the solution tab usually gets focus;

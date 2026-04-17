@@ -10,6 +10,7 @@ console = Console()
 
 
 def _status_name(status_code: Any) -> str:
+    # TODO: Complete status_code map from LeetCode docs / observed payloads.
     # LeetCode status codes (common)
     m = {
         10: "Accepted",
@@ -27,6 +28,7 @@ def _status_name(status_code: Any) -> str:
 
 
 def print_check_result(result: dict[str, Any], *, title: str) -> None:
+    # TODO: When `state` is missing or stuck PENDING, show hint to retry or open submission URL.
     state = result.get("state")
     status_msg = result.get("status_msg") or _status_name(result.get("status_code"))
     tbl = Table(title=title, show_header=False)
