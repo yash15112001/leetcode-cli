@@ -7,6 +7,9 @@ import httpx
 
 from lc_cli.config import BASE_URL, load_session
 
+# TODO: Reuse session from `make_client()` for posts instead of calling `load_session()` on every request.
+# TODO: Exponential backoff + jitter on poll_check when state is pending; distinguish timeout vs failure.
+
 # LeetCode / Cloudflare often return 403 for non-browser User-Agents.
 _CHROME_UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -30,6 +33,7 @@ def _auth_headers(session: str, csrf: str, referer: str) -> dict[str, str]:
 
 
 def _fail_response(r: httpx.Response, action: str) -> None:
+    # TODO: Move to shared `lc_cli.errors` with GraphQL errors; handle 429 rate limit explicitly.
     if r.is_success:
         return
     if r.status_code == 403:
@@ -112,7 +116,7 @@ def poll_check(client: httpx.Client, submission_or_interpret_id: str | int) -> d
     sid = str(submission_or_interpret_id)
     url = f"{BASE_URL}/submissions/detail/{sid}/check/"
     session, csrf = load_session()
-    deadline = time.time() + 120.0
+    deadline = time.time() + 120.0  # TODO: Configurable deadline (env / constant module).
     last: dict[str, Any] = {}
     while time.time() < deadline:
         r = client.get(
@@ -125,5 +129,5 @@ def poll_check(client: httpx.Client, submission_or_interpret_id: str | int) -> d
             return last
         if last.get("state") in ("FAILURE",):
             return last
-        time.sleep(1.0)
+        time.sleep(1.0)  # TODO: Adaptive interval when queue is busy (site-dependent).
     return last

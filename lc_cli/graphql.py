@@ -4,6 +4,9 @@ import httpx
 
 from lc_cli.config import BASE_URL, GRAPHQL_URL
 
+# TODO: Add queries for daily challenge, problem search/list, submission history (authenticated).
+# TODO: Align public GraphQL headers with `client._auth_headers` if 403 appears on unauthenticated fetch.
+
 QUESTION_BUNDLE = """
 query LcCliQuestion($titleSlug: String!) {
     question(titleSlug: $titleSlug) {
@@ -25,6 +28,7 @@ query LcCliQuestion($titleSlug: String!) {
 
 
 def graphql_post(client: httpx.Client, query: str, variables: dict) -> dict:
+    # TODO: Use `_fail_response` or shared helper instead of raw `raise_for_status` for consistent messages.
     r = client.post(
         GRAPHQL_URL,
         json={"query": query, "variables": variables},

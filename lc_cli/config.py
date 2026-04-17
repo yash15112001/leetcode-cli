@@ -43,6 +43,7 @@ def load_session() -> tuple[str, str]:
     project root (see ``.env.example``); that file is loaded automatically on startup.
     You can also export ``LEETCODE_SESSION`` and ``LEETCODE_CSRF`` in the shell.
     """
+    # TODO: Optional `cf_clearance` / full Cookie header for stubborn Cloudflare 403 (advanced, fragile).
     s = os.environ.get("LEETCODE_SESSION", "").strip()
     c = os.environ.get("LEETCODE_CSRF", os.environ.get("CSRFTOKEN", "")).strip()
     if s and c:

@@ -11,10 +11,11 @@ import httpx
 
 from lc_cli.config import PROBLEMS_ALL_URL
 
-_CACHE_TTL_SEC = 24 * 3600
+_CACHE_TTL_SEC = 24 * 3600  # TODO: Env `LC_PROBLEMS_CACHE_TTL` or invalidate on demand.
 
 
 def _cache_file() -> Path:
+    # TODO: Allow override (e.g. XDG_CACHE_HOME) for cache location.
     return Path.home() / ".cache" / "lc" / "problems_all.json"
 
 
@@ -30,7 +31,7 @@ def load_problems_index(client: httpx.Client) -> dict:
         except (json.JSONDecodeError, KeyError, OSError):
             pass
     r = client.get(PROBLEMS_ALL_URL, timeout=60.0)
-    r.raise_for_status()
+    r.raise_for_status()  # TODO: Friendly error if LeetCode blocks or JSON shape changes.
     payload = r.json()
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(
@@ -82,4 +83,5 @@ def random_frontend_id_in_range(
             else ""
         )
         raise LookupError(f"No problems with frontend id in [{lo}, {hi}]{hint}")
+    # TODO: Optional `random_frontend_filtered` — by tag, difficulty, excluding attempted (needs progress API).
     return random.choice(candidates)
